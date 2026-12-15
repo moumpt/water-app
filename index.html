@@ -19,7 +19,7 @@
       <div class="lv-box px">
         <b id="lvNum">LV.1</b>
         <div class="lv-info">
-          <span id="lvTitle">새싹 방울</span>
+          <span><span id="petName">방울이</span> <small id="stageName">아기 물방울</small></span>
           <div class="xpbar"><i id="xpFill"></i></div>
           <small id="xpText">0 / 100 XP</small>
         </div>
@@ -37,25 +37,28 @@
         <span class="clock" id="clock"></span>
         <span class="streak-tag" id="streakTag"></span>
       </div>
-      <canvas id="scene" width="160" height="112" aria-hidden="true"></canvas>
+      <canvas id="scene" width="160" height="112" aria-label="물방울 친구. 눌러서 쓰다듬기"></canvas>
+      <p class="pet-hint">펫을 톡 누르면 쓰다듬을 수 있어요</p>
       <p class="speech px" id="speech" aria-live="polite"></p>
       <div class="stats">
         <div><small>오늘 마신 물</small><strong><span class="roll" id="total"></span><em>ml</em></strong></div>
-        <div class="goal-stat"><small>목표</small><strong id="goal">1,500ml</strong></div>
+        <div class="goal-stat"><small>하루 권장량</small><strong id="goal">1,500ml</strong></div>
       </div>
       <div class="hp">
         <div class="hp-cells" id="hpCells"></div>
         <b><span class="roll" id="percent"></span>%</b>
       </div>
+      <p class="pace" id="pace"></p>
     </section>
 
     <section class="actions">
       <button class="px-btn px" data-cup="0"><span class="btn-icon" data-icon="cup"></span><b>한 컵</b><small>+250ml</small></button>
       <button class="px-btn px alt" data-cup="1"><span class="btn-icon" data-icon="bottle"></span><b>한 병</b><small>+500ml</small></button>
+      <button class="px-btn px undo" id="undoBtn" aria-label="방금 기록 되돌리기"><b>↶</b><small>되돌리기</small></button>
     </section>
     <form id="customForm" class="custom px">
       <label for="customAmount">직접 입력</label>
-      <input id="customAmount" type="number" inputmode="numeric" min="1" max="10000" placeholder="000" required>
+      <input id="customAmount" type="number" inputmode="numeric" min="1" max="3000" placeholder="000" required>
       <span>ml</span>
       <button type="submit" class="mini-btn px">기록</button>
     </form>
@@ -66,21 +69,22 @@
     </section>
 
     <section class="panel px">
+      <h2><span>▶</span> 업적 <em id="badgeCount"></em></h2>
+      <div class="next-badge" id="nextBadge"></div>
+      <ul class="badges" id="badges"></ul>
+      <p class="sub">배지를 누르면 조건과 진행도를 볼 수 있어요</p>
+    </section>
+
+    <section class="panel px">
       <h2><span>▶</span> 이번 주</h2>
       <ol class="week" id="week"></ol>
       <p class="sub" id="weekSummary"></p>
     </section>
 
     <section class="panel px">
-      <h2><span>▶</span> 업적 <em id="badgeCount"></em></h2>
-      <ul class="badges" id="badges"></ul>
-      <p class="sub" id="badgeHint">배지를 누르면 조건을 볼 수 있어요</p>
-    </section>
-
-    <section class="panel px">
-      <div class="panel-head"><h2><span>▶</span> 오늘의 기록</h2><button id="undo" class="text-btn">되돌리기</button></div>
+      <h2><span>▶</span> 오늘의 기록</h2>
       <ul class="log" id="entries"></ul>
-      <p id="empty" class="sub center">아직 기록이 없어요. 첫 모금으로 모험을 시작해요!</p>
+      <p id="empty" class="sub center">아직 기록이 없어요. 첫 모금으로 하루를 시작해요!</p>
     </section>
 
     <footer>오늘도 나를 위한 한 모금</footer>
@@ -89,17 +93,65 @@
   <div id="fx" aria-hidden="true"></div>
   <div id="banner" class="banner" role="status" aria-live="polite"><b id="bannerTitle"></b><span id="bannerSub"></span></div>
 
+  <!-- 첫 실행: 알 발견 → 신체 정보 → 권장량 → 부화 -->
+  <dialog id="onboard" class="px">
+    <div class="ob-step" data-step="1">
+      <canvas id="eggCanvas" width="48" height="36" aria-hidden="true"></canvas>
+      <h2>수상한 물방울 알을 발견했어요!</h2>
+      <p class="sub">물을 마실 때마다 자라는 친구예요. 이름을 지어주세요.</p>
+      <label for="obName">이름</label>
+      <div class="field px"><input id="obName" maxlength="8" value="방울이" autocomplete="off"></div>
+      <button type="button" class="px-btn px save" id="obNext1"><b>다음</b></button>
+    </div>
+    <div class="ob-step" data-step="2" hidden>
+      <h2>나에게 맞는 물의 양을 알아볼게요</h2>
+      <p class="sub">하루 권장량은 성별·키·몸무게로 계산해요. 입력한 정보는 이 휴대폰에만 저장돼요.</p>
+      <label>성별</label>
+      <div class="seg"><label><input type="radio" name="obSex" value="f"><span>여성</span></label><label><input type="radio" name="obSex" value="m"><span>남성</span></label></div>
+      <div class="two">
+        <div><label for="obHeight">키</label><div class="field px"><input type="number" id="obHeight" min="120" max="220" inputmode="decimal" placeholder="165"><span>cm</span></div></div>
+        <div><label for="obWeight">몸무게</label><div class="field px"><input type="number" id="obWeight" min="30" max="200" inputmode="decimal" placeholder="60"><span>kg</span></div></div>
+      </div>
+      <p class="sub err" id="obErr"></p>
+      <button type="button" class="px-btn px save" id="obNext2"><b>권장량 계산하기</b></button>
+    </div>
+    <div class="ob-step" data-step="3" hidden>
+      <h2>나의 하루 권장량</h2>
+      <p class="ob-goal" id="obGoal"></p>
+      <p class="sub calc" id="obCalc"></p>
+      <p class="sub warn">일반 성인 기준이에요. 콩팥·심장 질환이 있거나 임신·수유 중이라면 의사나 영양사와 상의해 주세요.</p>
+      <button type="button" class="px-btn px save" id="obHatch"><b>알 부화시키기</b></button>
+      <button type="button" class="text-btn" id="obBack">다시 입력할래요</button>
+    </div>
+  </dialog>
+
+  <!-- 권장량 초과 확인 -->
+  <dialog id="confirm" class="px">
+    <h2 id="confirmTitle"></h2>
+    <p class="sub" id="confirmText"></p>
+    <div class="two">
+      <button type="button" class="px-btn px save ghost" id="confirmNo"><b>그만 마실래</b></button>
+      <button type="button" class="px-btn px save" id="confirmYes"><b>그래도 기록</b></button>
+    </div>
+  </dialog>
+
   <dialog id="settings" class="px">
     <form id="settingsForm">
       <div class="panel-head"><h2><span>▶</span> 설정</h2><button type="button" class="px-icon px" id="settingsClose" aria-label="설정 닫기">×</button></div>
-      <label for="goalInput">하루 목표량</label>
-      <div class="field px"><input type="number" id="goalInput" min="1" max="20000" inputmode="numeric" required><span>ml</span></div>
+      <label for="nameInput">펫 이름</label>
+      <div class="field px"><input id="nameInput" maxlength="8" required autocomplete="off"></div>
+      <label>성별</label>
+      <div class="seg"><label><input type="radio" name="sex" value="f"><span>여성</span></label><label><input type="radio" name="sex" value="m"><span>남성</span></label></div>
       <div class="two">
-        <div><label for="cup0Input">한 컵</label><div class="field px"><input type="number" id="cup0Input" min="1" max="5000" inputmode="numeric" required><span>ml</span></div></div>
-        <div><label for="cup1Input">한 병</label><div class="field px"><input type="number" id="cup1Input" min="1" max="5000" inputmode="numeric" required><span>ml</span></div></div>
+        <div><label for="heightInput">키</label><div class="field px"><input type="number" id="heightInput" min="120" max="220" inputmode="decimal" required><span>cm</span></div></div>
+        <div><label for="weightInput">몸무게</label><div class="field px"><input type="number" id="weightInput" min="30" max="200" inputmode="decimal" required><span>kg</span></div></div>
+      </div>
+      <p class="sub calc" id="settingsGoal"></p>
+      <div class="two">
+        <div><label for="cup0Input">한 컵</label><div class="field px"><input type="number" id="cup0Input" min="1" max="1000" inputmode="numeric" required><span>ml</span></div></div>
+        <div><label for="cup1Input">한 병</label><div class="field px"><input type="number" id="cup1Input" min="1" max="1000" inputmode="numeric" required><span>ml</span></div></div>
       </div>
       <label class="check"><input type="checkbox" id="soundInput"> 효과음 켜기</label>
-      <p class="sub">목표를 바꾸면 지난 날의 퀘스트와 경험치도 새 목표로 다시 계산돼요.</p>
       <button class="px-btn px save" type="submit"><b>저장하기</b></button>
     </form>
   </dialog>

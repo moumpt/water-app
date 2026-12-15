@@ -1,6 +1,6 @@
 // 오프라인에서도 열리도록 앱 파일과 픽셀 글꼴을 저장해 둔다.
 // 파일을 고치면 VERSION을 올려야 휴대폰에 새 버전이 반영된다.
-const VERSION = 'water-v3';
+const VERSION = 'water-v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon.svg'];
 
 self.addEventListener('install', event => {
