@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8fbf9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="오늘의 물">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>오늘의 물</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div><p class="eyebrow">하루를 채우는 작은 습관</p><h1>오늘의 물 <span>●</span></h1></div>
+      <div class="header-actions">
+        <button class="install" id="install" hidden>홈 화면에 설치</button>
+        <button class="icon-button" id="settingsOpen" aria-label="설정 열기">⚙</button>
+      </div>
+    </header>
+
+    <section class="hero" aria-label="오늘의 물 섭취 현황">
+      <div class="hero-top"><span id="today"></span><span class="live"><i></i> 오늘의 기록</span></div>
+      <div class="vessel" aria-hidden="true">
+        <div class="water" id="water"><div class="wave wave-one"></div><div class="wave wave-two"></div></div>
+        <div class="vessel-text">
+          <span>오늘 마신 물</span>
+          <strong><span class="roll" id="total"></span><small> ml</small></strong>
+          <span id="status">가볍게 한 모금부터</span>
+        </div>
+      </div>
+      <div class="progress-label"><span>오늘의 목표 <b id="goal">1,500 ml</b></span><b><span class="roll" id="percent"></span>%</b></div>
+      <div class="progress"><div id="bar"></div></div>
+      <p class="remaining" id="remaining"></p>
+    </section>
+
+    <section class="add">
+      <div class="section-heading"><div><p class="eyebrow">ADD WATER</p><h2>얼마나 마셨나요?</h2></div><span>톡 눌러 기록해요</span></div>
+      <div class="quick">
+        <button data-cup="0"><span>☕</span><b>한 컵</b><small>+250 ml</small></button>
+        <button data-cup="1"><span>◒</span><b>한 병</b><small>+500 ml</small></button>
+      </div>
+      <form id="customForm" class="custom">
+        <label for="customAmount">직접 입력</label>
+        <div><input id="customAmount" type="number" inputmode="numeric" min="1" max="10000" placeholder="마신 양" required><span>ml</span><button type="submit">기록</button></div>
+      </form>
+    </section>
+
+    <section class="weekly">
+      <div class="section-heading"><div><p class="eyebrow">THIS WEEK</p><h2>최근 7일</h2></div><span id="streak"></span></div>
+      <div class="chart"><ol id="week"></ol></div>
+      <p class="week-summary" id="weekSummary"></p>
+    </section>
+
+    <section class="history">
+      <div class="section-heading"><div><p class="eyebrow">TODAY'S LOG</p><h2>오늘의 기록</h2></div><button id="undo" class="text-button">마지막 기록 취소</button></div>
+      <ul id="entries"></ul>
+      <p id="empty" class="empty">아직 기록이 없어요.<br>첫 잔을 마셨다면 위 버튼을 눌러주세요.</p>
+    </section>
+
+    <footer>오늘도 나를 위한 한 모금 <span>✳</span></footer>
+  </main>
+
+  <dialog id="settings">
+    <form id="settingsForm">
+      <div class="dialog-title"><div><p class="eyebrow">MY SETTINGS</p><h2>나의 설정</h2></div><button type="button" class="icon-button" id="settingsClose" aria-label="설정 닫기">×</button></div>
+      <p>하루에 마시고 싶은 물의 양과 자주 쓰는 컵 크기를 정해보세요.</p>
+      <label for="goalInput">하루 목표량</label>
+      <div class="goal-field"><input type="number" id="goalInput" min="1" max="20000" inputmode="numeric" required><span>ml</span></div>
+      <div class="cup-fields">
+        <div><label for="cup0Input">한 컵</label><div class="goal-field"><input type="number" id="cup0Input" min="1" max="5000" inputmode="numeric" required><span>ml</span></div></div>
+        <div><label for="cup1Input">한 병</label><div class="goal-field"><input type="number" id="cup1Input" min="1" max="5000" inputmode="numeric" required><span>ml</span></div></div>
+      </div>
+      <p class="hint">언제든지 바꿀 수 있어요.</p>
+      <button class="save" type="submit">저장하기</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
