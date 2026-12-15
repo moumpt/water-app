@@ -3,79 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8fbf9">
+  <meta name="theme-color" content="#14183a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="오늘의 물">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>오늘의 물</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="app">
-    <header>
-      <div><p class="eyebrow">하루를 채우는 작은 습관</p><h1>오늘의 물 <span>●</span></h1></div>
-      <div class="header-actions">
-        <button class="install" id="install" hidden>홈 화면에 설치</button>
-        <button class="icon-button" id="settingsOpen" aria-label="설정 열기">⚙</button>
+    <header class="topbar">
+      <div class="lv-box px">
+        <b id="lvNum">LV.1</b>
+        <div class="lv-info">
+          <span id="lvTitle">새싹 방울</span>
+          <div class="xpbar"><i id="xpFill"></i></div>
+          <small id="xpText">0 / 100 XP</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="px-icon px" id="install" hidden aria-label="홈 화면에 설치">⇩</button>
+        <button class="px-icon px" id="soundToggle" aria-label="효과음 끄기">♪</button>
+        <button class="px-icon px" id="settingsOpen" aria-label="설정 열기">⚙</button>
       </div>
     </header>
 
-    <section class="hero" aria-label="오늘의 물 섭취 현황">
-      <div class="hero-top"><span id="today"></span><span class="live"><i></i> 오늘의 기록</span></div>
-      <div class="vessel" aria-hidden="true">
-        <div class="water" id="water"><div class="wave wave-one"></div><div class="wave wave-two"></div></div>
-        <div class="vessel-text">
-          <span>오늘 마신 물</span>
-          <strong><span class="roll" id="total"></span><small> ml</small></strong>
-          <span id="status">가볍게 한 모금부터</span>
-        </div>
+    <section class="stage px" aria-label="오늘의 물 섭취 현황">
+      <div class="stage-top">
+        <span id="today"></span>
+        <span class="clock" id="clock"></span>
+        <span class="streak-tag" id="streakTag"></span>
       </div>
-      <div class="progress-label"><span>오늘의 목표 <b id="goal">1,500 ml</b></span><b><span class="roll" id="percent"></span>%</b></div>
-      <div class="progress"><div id="bar"></div></div>
-      <p class="remaining" id="remaining"></p>
-    </section>
-
-    <section class="add">
-      <div class="section-heading"><div><p class="eyebrow">ADD WATER</p><h2>얼마나 마셨나요?</h2></div><span>톡 눌러 기록해요</span></div>
-      <div class="quick">
-        <button data-cup="0"><span>☕</span><b>한 컵</b><small>+250 ml</small></button>
-        <button data-cup="1"><span>◒</span><b>한 병</b><small>+500 ml</small></button>
+      <canvas id="scene" width="160" height="112" aria-hidden="true"></canvas>
+      <p class="speech px" id="speech" aria-live="polite"></p>
+      <div class="stats">
+        <div><small>오늘 마신 물</small><strong><span class="roll" id="total"></span><em>ml</em></strong></div>
+        <div class="goal-stat"><small>목표</small><strong id="goal">1,500ml</strong></div>
       </div>
-      <form id="customForm" class="custom">
-        <label for="customAmount">직접 입력</label>
-        <div><input id="customAmount" type="number" inputmode="numeric" min="1" max="10000" placeholder="마신 양" required><span>ml</span><button type="submit">기록</button></div>
-      </form>
+      <div class="hp">
+        <div class="hp-cells" id="hpCells"></div>
+        <b><span class="roll" id="percent"></span>%</b>
+      </div>
     </section>
 
-    <section class="weekly">
-      <div class="section-heading"><div><p class="eyebrow">THIS WEEK</p><h2>최근 7일</h2></div><span id="streak"></span></div>
-      <div class="chart"><ol id="week"></ol></div>
-      <p class="week-summary" id="weekSummary"></p>
+    <section class="actions">
+      <button class="px-btn px" data-cup="0"><span class="btn-icon" data-icon="cup"></span><b>한 컵</b><small>+250ml</small></button>
+      <button class="px-btn px alt" data-cup="1"><span class="btn-icon" data-icon="bottle"></span><b>한 병</b><small>+500ml</small></button>
+    </section>
+    <form id="customForm" class="custom px">
+      <label for="customAmount">직접 입력</label>
+      <input id="customAmount" type="number" inputmode="numeric" min="1" max="10000" placeholder="000" required>
+      <span>ml</span>
+      <button type="submit" class="mini-btn px">기록</button>
+    </form>
+
+    <section class="panel px">
+      <h2><span>▶</span> 오늘의 퀘스트</h2>
+      <ul class="quests" id="quests"></ul>
     </section>
 
-    <section class="history">
-      <div class="section-heading"><div><p class="eyebrow">TODAY'S LOG</p><h2>오늘의 기록</h2></div><button id="undo" class="text-button">마지막 기록 취소</button></div>
-      <ul id="entries"></ul>
-      <p id="empty" class="empty">아직 기록이 없어요.<br>첫 잔을 마셨다면 위 버튼을 눌러주세요.</p>
+    <section class="panel px">
+      <h2><span>▶</span> 이번 주</h2>
+      <ol class="week" id="week"></ol>
+      <p class="sub" id="weekSummary"></p>
     </section>
 
-    <footer>오늘도 나를 위한 한 모금 <span>✳</span></footer>
+    <section class="panel px">
+      <h2><span>▶</span> 업적 <em id="badgeCount"></em></h2>
+      <ul class="badges" id="badges"></ul>
+      <p class="sub" id="badgeHint">배지를 누르면 조건을 볼 수 있어요</p>
+    </section>
+
+    <section class="panel px">
+      <div class="panel-head"><h2><span>▶</span> 오늘의 기록</h2><button id="undo" class="text-btn">되돌리기</button></div>
+      <ul class="log" id="entries"></ul>
+      <p id="empty" class="sub center">아직 기록이 없어요. 첫 모금으로 모험을 시작해요!</p>
+    </section>
+
+    <footer>오늘도 나를 위한 한 모금</footer>
   </main>
 
-  <dialog id="settings">
+  <div id="fx" aria-hidden="true"></div>
+  <div id="banner" class="banner" role="status" aria-live="polite"><b id="bannerTitle"></b><span id="bannerSub"></span></div>
+
+  <dialog id="settings" class="px">
     <form id="settingsForm">
-      <div class="dialog-title"><div><p class="eyebrow">MY SETTINGS</p><h2>나의 설정</h2></div><button type="button" class="icon-button" id="settingsClose" aria-label="설정 닫기">×</button></div>
-      <p>하루에 마시고 싶은 물의 양과 자주 쓰는 컵 크기를 정해보세요.</p>
+      <div class="panel-head"><h2><span>▶</span> 설정</h2><button type="button" class="px-icon px" id="settingsClose" aria-label="설정 닫기">×</button></div>
       <label for="goalInput">하루 목표량</label>
-      <div class="goal-field"><input type="number" id="goalInput" min="1" max="20000" inputmode="numeric" required><span>ml</span></div>
-      <div class="cup-fields">
-        <div><label for="cup0Input">한 컵</label><div class="goal-field"><input type="number" id="cup0Input" min="1" max="5000" inputmode="numeric" required><span>ml</span></div></div>
-        <div><label for="cup1Input">한 병</label><div class="goal-field"><input type="number" id="cup1Input" min="1" max="5000" inputmode="numeric" required><span>ml</span></div></div>
+      <div class="field px"><input type="number" id="goalInput" min="1" max="20000" inputmode="numeric" required><span>ml</span></div>
+      <div class="two">
+        <div><label for="cup0Input">한 컵</label><div class="field px"><input type="number" id="cup0Input" min="1" max="5000" inputmode="numeric" required><span>ml</span></div></div>
+        <div><label for="cup1Input">한 병</label><div class="field px"><input type="number" id="cup1Input" min="1" max="5000" inputmode="numeric" required><span>ml</span></div></div>
       </div>
-      <p class="hint">언제든지 바꿀 수 있어요.</p>
-      <button class="save" type="submit">저장하기</button>
+      <label class="check"><input type="checkbox" id="soundInput"> 효과음 켜기</label>
+      <p class="sub">목표를 바꾸면 지난 날의 퀘스트와 경험치도 새 목표로 다시 계산돼요.</p>
+      <button class="px-btn px save" type="submit"><b>저장하기</b></button>
     </form>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>

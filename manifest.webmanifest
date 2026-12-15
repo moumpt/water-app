@@ -1,13 +1,13 @@
 {
   "name": "오늘의 물",
   "short_name": "오늘의 물",
-  "description": "한 번 눌러 마신 물을 기록하는 앱",
+  "description": "물을 마시면 물방울이 자라는 픽셀 퀘스트 앱",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fbf9",
-  "theme_color": "#f8fbf9",
+  "background_color": "#14183a",
+  "theme_color": "#14183a",
   "icons": [
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
